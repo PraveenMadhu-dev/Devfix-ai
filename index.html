@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101414">
+  <meta name="description" content="A browser-based, agentic troubleshooting assistant for common developer environment issues.">
+  <title>DevFix AI — Less debugging. More building.</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#assistant">Skip to troubleshooting assistant</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="DevFix AI home">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span>devfix<span class="brand-accent">.ai</span></span>
+    </a>
+    <a class="manifest-link" href="./agent-manifest.json">Open agent manifest <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">YOUR BROWSER-BASED DEBUGGING PARTNER</p>
+      <h1>Less debugging.<br><span>More building.</span></h1>
+      <p class="intro-copy">A team of specialist agents helps you investigate the friction between “it should work” and “it works.” Your selected AI provider powers the conversation. Your environment stays yours.</p>
+    </section>
+
+    <section id="assistant" class="workspace" aria-labelledby="assistant-title">
+      <div class="workspace-heading">
+        <div>
+          <p class="eyebrow">DEVFIX AGENT NETWORK</p>
+          <h2 id="assistant-title">What are you stuck on?</h2>
+        </div>
+        <span class="agent-badge"><span aria-hidden="true">✳</span> Coordinator + specialists</span>
+      </div>
+      <p class="privacy-note">Describe the error and relevant versions. Don’t include passwords, tokens, private keys, or sensitive code.</p>
+      <p id="runtime-status" class="runtime-status" role="status">Loading the browser agent network…</p>
+      <div id="agent-app" class="agent-app" hidden>
+        <div class="agent-layout">
+          <section class="chat-panel" aria-label="Troubleshooting conversation">
+            <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+            <form id="chat-form" class="chat-form">
+              <label class="sr-only" for="chat-input">Describe your developer issue</label>
+              <textarea id="chat-input" rows="3" maxlength="10000" required
+                placeholder="Paste an error or describe what failed…"></textarea>
+              <div class="chat-controls">
+                <label for="operating-system">Environment
+                  <select id="operating-system">
+                    <option value="Not specified">Not specified</option>
+                    <option>Windows</option>
+                    <option>macOS</option>
+                    <option>Linux</option>
+                  </select>
+                </label>
+                <button id="send-button" type="submit">Ask DevFix <span aria-hidden="true">→</span></button>
+              </div>
+            </form>
+          </section>
+          <aside class="specialists" aria-labelledby="specialist-title">
+            <h3 id="specialist-title">Your specialist agents</h3>
+            <ul id="specialist-list"></ul>
+            <p id="specialist-empty" hidden>Agent directory is unavailable.</p>
+          </aside>
+        </div>
+        <details class="settings" id="model-settings">
+          <summary>⚙ AI model settings</summary>
+          <p class="settings-intro">Choose an OpenAI-compatible provider. Your key is stored in this browser on this origin and sent only to the provider URL you select. DevFix does not receive or persist it on a server.</p>
+          <form id="settings-form" class="settings-form">
+            <label for="router-url">Provider API base URL
+              <input id="router-url" type="url" autocomplete="url" value="https://api.otari.ai/api/v1" required>
+            </label>
+            <label for="model-name">Model
+              <input id="model-name" type="text" autocomplete="off" value="alibaba/qwen3.8-flash" required>
+            </label>
+            <label for="api-key">API key
+              <input id="api-key" type="password" autocomplete="new-password" placeholder="Enter your provider key">
+            </label>
+            <div class="settings-actions">
+              <button type="submit">Save settings</button>
+              <button id="clear-settings" class="secondary-button" type="button">Forget key and settings</button>
+            </div>
+            <p id="settings-status" class="settings-status" role="status"></p>
+          </form>
+        </details>
+      </div>
+      <p id="runtime-error" class="form-error" role="alert" hidden></p>
+      <div class="sample-issues" aria-label="Sample troubleshooting prompts">
+        <span>Try a prompt</span>
+        <button type="button" class="sample-button" data-sample="My Spring Boot app fails on startup with 'Failed to configure a DataSource'. JDBC reports connection refused when it tries to connect to PostgreSQL.">Spring + database</button>
+        <button type="button" class="sample-button" data-sample="Maven build fails with Could not resolve dependencies for my project. The artifact cannot be found in the configured repository.">Maven dependency</button>
+        <button type="button" class="sample-button" data-sample="Docker Compose API container cannot connect to the database container using localhost:5432.">Docker networking</button>
+      </div>
+    </section>
+
+    <section class="principles" aria-label="How DevFix works">
+      <article><span>01</span><h2>Grounded diagnosis</h2><p>Specialists use explicit evidence and practical checks—not unsupported certainty.</p></article>
+      <article><span>02</span><h2>You choose the model</h2><p>Bring your provider and key. Inference runs from your browser to your selected router.</p></article>
+      <article><span>03</span><h2>Developer stays in control</h2><p>DevFix never executes environment commands or changes your machine.</p></article>
+    </section>
+  </main>
+  <footer>
+    <span>DevFix AI · Open agent network · Less debugging. More building.</span>
+    <a href="./devfix.network.json">Inspect the network JSON</a>
+  </footer>
+</body>
+</html>

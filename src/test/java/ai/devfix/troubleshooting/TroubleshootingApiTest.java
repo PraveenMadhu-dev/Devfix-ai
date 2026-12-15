@@ -31,6 +31,27 @@ class TroubleshootingApiTest {
     }
 
     @Test
+    void servesStaticOpenAgentNetworkArtifacts() throws Exception {
+        mockMvc.perform(get("/agent-manifest.json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.networks[0].name").value("devfix_ai"))
+                .andExpect(jsonPath("$.networks[0].front_man").value("devfix_coordinator"));
+
+        mockMvc.perform(get("/devfix.network.json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tools.length()").value(8))
+                .andExpect(jsonPath("$.front_man").value("devfix_coordinator"));
+
+        mockMvc.perform(get("/links.json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1));
+
+        mockMvc.perform(get("/.well-known/nsdeploy.json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.protocol").value("nsdeploy-link/v1"));
+    }
+
+    @Test
     void returnsStructuredDiagnosisAndClientErrorForBlankInput() throws Exception {
         mockMvc.perform(post("/api/troubleshoot")
                         .contentType(MediaType.APPLICATION_JSON)

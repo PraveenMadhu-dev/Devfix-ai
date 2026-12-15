@@ -34,6 +34,27 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>${project.basedir}</directory>
+                <targetPath>static</targetPath>
+                <includes>
+                    <include>index.html</include>
+                    <include>styles.css</include>
+                    <include>site.js</include>
+                    <include>runtime.js</include>
+                    <include>site-actions.js</include>
+                    <include>agent-manifest.json</include>
+                    <include>links.json</include>
+                    <include>devfix.network.json</include>
+                    <include>devfix.hocon</include>
+                    <include>.well-known/*.json</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

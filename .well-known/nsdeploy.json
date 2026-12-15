@@ -1,0 +1,15 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "devfix_ai",
+      "front_man": "devfix_coordinator",
+      "aliases": ["devfix_ai", "devfix_coordinator"],
+      "url": "devfix_ai"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "devfix_ai",
+  "front_man": "devfix_coordinator",
+  "available": false,
+  "reason": "This static site publishes a browser-executable network and does not provide an MCP server."
+}

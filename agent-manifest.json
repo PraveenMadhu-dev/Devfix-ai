@@ -1,0 +1,67 @@
+{
+  "brand": "DevFix AI",
+  "networks": [
+    {
+      "name": "devfix_ai",
+      "front_man": "devfix_coordinator",
+      "hocon": "./devfix.network.json",
+      "description": "A browser-based troubleshooting network that coordinates specialist agents and read-only diagnostic playbooks.",
+      "tags": ["developer-tools", "troubleshooting", "open-agentic-web"],
+      "sample_queries": [
+        "Spring Boot fails to start with a DataSource connection error. Help me find the root cause.",
+        "Maven cannot resolve a dependency after upgrading Java. What should I inspect?",
+        "Docker Compose services cannot connect to each other. Explain safe diagnostic steps.",
+        "Can you check this public GitHub repository for an upcoming vendor shutdown or breaking release?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": ["https://shutdown-clerk.pages.dev"],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "The only external network is Shutdown Clerk for public-repository vendor shutdown and breaking-release research. Each contact requires visitor approval."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "devfix_ai",
+    "front_man": "devfix_coordinator",
+    "available": false,
+    "reason": "This static agent site publishes browser-executable networks, not an MCP server."
+  },
+  "theme": {
+    "primary": "#c1fa72"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "devfix_ai",
+        "front_man": "devfix_coordinator",
+        "aliases": ["devfix_ai", "devfix_coordinator"],
+        "url": "devfix_ai"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": ["analyze_issue"]
+  }
+}
