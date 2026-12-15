@@ -17,6 +17,8 @@ class TroubleshootingServiceTest {
         assertThat(response.technologies())
                 .contains("Spring Boot specialist", "Database specialist");
         assertThat(response.findings()).hasSize(2);
+        assertThat(response.findings())
+                .anySatisfy(finding -> assertThat(finding.evidence()).contains("`spring boot`"));
         assertThat(response.operatingSystem()).isEqualTo("Linux");
         assertThat(response.nextSteps()).isNotEmpty();
         assertThat(response.verification()).isNotEmpty();
@@ -32,6 +34,27 @@ class TroubleshootingServiceTest {
                 .extracting(AgentFinding::agent)
                 .isEqualTo("Triage coordinator");
         assertThat(response.operatingSystem()).isEqualTo("Not specified");
+    }
+
+    @Test
+    void doesNotMatchJavaSpecialistOnJavaScriptSubstring() {
+        TroubleshootResponse response = service.analyze(new TroubleshootRequest(
+                "My JavaScript dev server is returning an unexpected response.",
+                null));
+
+        assertThat(response.findings()).singleElement()
+                .extracting(AgentFinding::agent)
+                .isEqualTo("Triage coordinator");
+    }
+
+    @Test
+    void publishesDiscoverableReadOnlySpecialists() {
+        assertThat(service.agents())
+                .hasSize(6)
+                .allSatisfy(agent -> {
+                    assertThat(agent.endpoint()).isEqualTo("/api/troubleshoot");
+                    assertThat(agent.mode()).isEqualTo("read-only");
+                });
     }
 
     @Test

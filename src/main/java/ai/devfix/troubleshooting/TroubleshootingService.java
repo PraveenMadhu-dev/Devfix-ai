@@ -2,6 +2,7 @@ package ai.devfix.troubleshooting;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
@@ -11,7 +12,10 @@ public class TroubleshootingService {
 
     private final List<Specialist> specialists = List.of(
             new Specialist(
+                    "java",
                     "Java specialist",
+                    "Diagnoses JDK selection, runtime/compiler mismatches, and Java compatibility errors.",
+                    List.of("JDK", "JAVA_HOME", "runtime compatibility"),
                     List.of("java", "jdk", "jre", "java_home", "unsupportedclassversionerror",
                             "class file version", "classfile"),
                     "The selected JDK may not match the Java version required by the project, or JAVA_HOME may point to a different installation.",
@@ -20,7 +24,10 @@ public class TroubleshootingService {
                             "Check the project's required Java version in its build configuration.",
                             "Confirm JAVA_HOME points to the intended JDK and that its bin directory is on PATH.")),
             new Specialist(
+                    "maven",
                     "Maven specialist",
+                    "Investigates Maven dependency resolution, build failures, and repository configuration.",
+                    List.of("dependency resolution", "Maven builds", "repositories"),
                     List.of("maven", "mvn", "pom.xml", "could not resolve", "dependencyresolution",
                             "dependency resolution", "artifact"),
                     "A dependency may be unavailable, cached with a failed resolution, or incompatible with another declared version.",
@@ -29,7 +36,10 @@ public class TroubleshootingService {
                             "Check the artifact coordinates and repository configuration in pom.xml and settings.xml.",
                             "Review the first 'Could not resolve' line for the repository or artifact that failed.")),
             new Specialist(
+                    "spring-boot",
                     "Spring Boot specialist",
+                    "Triages Spring Boot startup, bean wiring, profiles, and application configuration.",
+                    List.of("startup failures", "bean creation", "application configuration"),
                     List.of("spring boot", "springboot", "applicationcontext", "beancreation",
                             "failed to configure", "springapplication", "port 8080"),
                     "Application startup may be blocked by a bean configuration, missing property, port conflict, or a downstream service that is unavailable.",
@@ -38,7 +48,10 @@ public class TroubleshootingService {
                             "Check active Spring profiles and required values in application configuration.",
                             "If the port is occupied, identify the process using it before changing the server port.")),
             new Specialist(
+                    "docker",
                     "Docker specialist",
+                    "Checks container lifecycle, image configuration, and Docker networking symptoms.",
+                    List.of("containers", "images", "container networking"),
                     List.of("docker", "container", "dockerfile", "compose", "image pull",
                             "cannot connect to the docker daemon"),
                     "The container engine may be stopped, or the container may be using the wrong port, network, or image configuration.",
@@ -47,7 +60,10 @@ public class TroubleshootingService {
                             "Inspect `docker compose logs <service>` for the earliest service error.",
                             "For service-to-service traffic, use the Compose service name and container port rather than localhost.")),
             new Specialist(
+                    "database",
                     "Database specialist",
+                    "Investigates database connectivity, JDBC configuration, and authentication symptoms.",
+                    List.of("JDBC", "connectivity", "database configuration"),
                     List.of("jdbc", "datasource", "sqlstate", "postgres", "postgresql", "mysql",
                             "database", "connection refused", "authentication failed"),
                     "The database endpoint, credentials, availability, or network path may not match the application's configuration.",
@@ -56,7 +72,10 @@ public class TroubleshootingService {
                             "Check that the database is running and reachable from the application's runtime environment.",
                             "Confirm credentials are valid without sharing them in logs or support requests.")),
             new Specialist(
+                    "environment",
                     "Environment specialist",
+                    "Checks tool availability, PATH configuration, permissions, and environment variables.",
+                    List.of("PATH", "environment variables", "permissions"),
                     List.of("path", "command not found", "not recognized as", "permission denied",
                             "no such file", "environment variable", "exec format error"),
                     "A required tool may be missing from PATH, an environment variable may be unset, or the current user may lack access.",
@@ -64,6 +83,10 @@ public class TroubleshootingService {
                             "Check the command with `which <tool>` on macOS/Linux or `where <tool>` on Windows.",
                             "Print only the name and presence of required environment variables; avoid exposing secret values.",
                             "Confirm the current user has permission to access the file or executable.")));
+
+    public List<AgentDescriptor> agents() {
+        return specialists.stream().map(Specialist::descriptor).toList();
+    }
 
     public TroubleshootResponse analyze(TroubleshootRequest request) {
         String description = request.description() == null ? "" : request.description().trim();
@@ -123,20 +146,35 @@ public class TroubleshootingService {
     }
 
     private record Specialist(
+            String id,
             String name,
+            String description,
+            List<String> expertise,
             List<String> keywords,
             String likelyCause,
             List<String> checks) {
         private boolean matches(String description) {
-            return keywords.stream().anyMatch(description::contains);
+            return keywords.stream().anyMatch(keyword -> containsTerm(description, keyword));
         }
 
         private AgentFinding toFinding(String description) {
             String evidence = keywords.stream()
-                    .filter(description::contains)
-                    .findFirst()
+                    .filter(keyword -> containsTerm(description, keyword))
+                    .limit(4)
+                    .map(keyword -> "`" + keyword + "`")
+                    .reduce((first, second) -> first + ", " + second)
                     .orElse("related error context");
-            return new AgentFinding(name, "Matched: " + evidence, likelyCause, checks);
+            return new AgentFinding(name, "Matched signals: " + evidence, likelyCause, checks);
+        }
+
+        private AgentDescriptor descriptor() {
+            return new AgentDescriptor(id, name, description, expertise, "/api/troubleshoot", "read-only");
+        }
+
+        private boolean containsTerm(String description, String keyword) {
+            String expression = "(?<![\\p{L}\\p{N}])" + Pattern.quote(keyword.toLowerCase(Locale.ROOT))
+                    + "(?![\\p{L}\\p{N}])";
+            return Pattern.compile(expression).matcher(description.toLowerCase(Locale.ROOT)).find();
         }
     }
 }

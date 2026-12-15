@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101414">
+  <meta name="description" content="Find a clear starting point for Java, Maven, Spring Boot, Docker, database, and developer environment issues.">
   <title>DevFix AI — Less debugging. More building.</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to troubleshooting form</a>
   <header class="topbar">
     <a class="brand" href="/" aria-label="DevFix AI home">
       <span class="brand-mark" aria-hidden="true">D</span>
       <span>devfix<span class="brand-accent">.ai</span></span>
     </a>
-    <span class="status"><span class="status-dot"></span> Developer troubleshooting</span>
+    <span class="status"><span class="status-dot"></span><span id="agent-status">Developer troubleshooting</span></span>
   </header>
 
-  <main>
+  <main id="main-content">
     <section class="intro">
       <p class="eyebrow">YOUR DEBUGGING PARTNER</p>
       <h1>Less debugging.<br><span>More building.</span></h1>
@@ -35,6 +37,12 @@
         <label for="description">Describe the error or paste a relevant log</label>
         <textarea id="description" name="description" maxlength="10000" required
           placeholder="For example: My Spring Boot app fails on startup with 'Failed to configure a DataSource'..."></textarea>
+        <div class="sample-issues" aria-label="Try a sample issue">
+          <span>Try a sample</span>
+          <button type="button" class="sample-button" data-sample="My Spring Boot app fails on startup with 'Failed to configure a DataSource'. JDBC reports connection refused when it tries to connect to PostgreSQL.">Spring + database</button>
+          <button type="button" class="sample-button" data-sample="Maven build fails with Could not resolve dependencies for my project. The artifact cannot be found in the configured repository.">Maven dependency</button>
+          <button type="button" class="sample-button" data-sample="Docker Compose API container cannot connect to the database container using localhost:5432.">Docker networking</button>
+        </div>
         <div class="form-footer">
           <label class="environment-label" for="operating-system">Environment
             <select id="operating-system" name="operatingSystem">
@@ -49,15 +57,25 @@
         <button id="submit-button" type="submit"><span>Analyze issue</span><span aria-hidden="true">→</span></button>
       </form>
       <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="agent-directory">
+        <div class="agent-directory-heading">
+          <span>Available specialists</span>
+          <a href="/.well-known/devfix-agent.json">Agent manifest <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="agent-list" class="agent-list" aria-label="Available troubleshooting agents"></div>
+      </div>
     </section>
 
-    <section id="results" class="results" aria-live="polite" hidden>
+    <section id="results" class="results" aria-live="polite" aria-busy="false" hidden>
       <div class="result-heading">
         <div>
           <p class="eyebrow">INITIAL DIAGNOSIS</p>
           <h2 id="result-summary"></h2>
         </div>
-        <span id="result-environment" class="environment-badge"></span>
+        <div class="result-actions">
+          <span id="result-environment" class="environment-badge"></span>
+          <button id="copy-button" class="copy-button" type="button">Copy diagnosis</button>
+        </div>
       </div>
       <div id="findings" class="findings"></div>
       <div class="result-columns">
@@ -71,6 +89,7 @@
         </section>
       </div>
       <p class="disclaimer">These evidence-based checks are a starting point, not a confirmed root cause. Review commands before running them; DevFix AI never executes them.</p>
+      <p id="copy-status" class="copy-status" role="status" hidden></p>
     </section>
   </main>
 

@@ -1,5 +1,7 @@
 package ai.devfix.troubleshooting;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -24,11 +26,17 @@ public class TroubleshootingController {
         return new HealthResponse("ok", "DevFix AI is ready");
     }
 
+    @GetMapping("/agents")
+    public List<AgentDescriptor> agents() {
+        return troubleshootingService.agents();
+    }
+
     @PostMapping("/troubleshoot")
     public TroubleshootResponse troubleshoot(@RequestBody(required = false) TroubleshootRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Request body is required.");
         }
+
         return troubleshootingService.analyze(request);
     }
 
